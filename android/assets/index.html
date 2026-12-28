@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VolleyStatsPro – statistiques de volley-ball</title>
+<meta name="claude:search" content="Application personnelle de statistiques de volley-ball : saisie en direct, score, rotations et side-out, annulation et rétablissement des actions, sauvegarde automatique après chaque action, rapport de fin de match avec meilleures performances, tableaux par match ou cumulés, export CSV, synchronisation entre appareils. Interface en français.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#6b7280;--line:#e5e7eb;--accent:#e8871e;--accent-ink:#fff;--ok:#16a34a;--bad:#dc2626;--blue:#2563eb;--purple:#9333ea}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1218;--card:#181c25;--ink:#e6e8ee;--muted:#9aa3b2;--line:#2a3140;--accent:#f59e3b;--accent-ink:#111;--ok:#22c55e;--bad:#f87171;--blue:#60a5fa;--purple:#c084fc}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:18px;margin:0}
+h2{font-size:16px;margin:24px 0 8px}
+h3{font-size:15px;margin:0 0 8px}
+select,input,button,textarea{font:inherit;color:inherit}
+select,input,textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+button{border:0;border-radius:8px;padding:8px 12px;background:var(--accent);color:var(--accent-ink);font-weight:600;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+button.danger{background:transparent;color:var(--bad);border:1px solid var(--bad);font-weight:500}
+button.big{padding:12px 16px;font-size:16px}
+.pill{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.matchbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+nav.tabs{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--card)}
+.tab{background:transparent;color:var(--muted);font-weight:600;border-radius:999px;white-space:nowrap}
+.tab.on{background:var(--ink);color:var(--card)}
+main{padding:16px;max-width:1100px;margin:0 auto}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.toolbar label{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--muted)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.hint,.empty{color:var(--muted);font-size:14px;margin:6px 0}
+.save{font-size:13px;color:var(--muted);margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.ph{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.ph small{color:var(--muted)}
+.score{display:flex;align-items:center;justify-content:space-around;gap:12px;text-align:center}
+.score b{display:block;font-size:44px;font-variant-numeric:tabular-nums;line-height:1.1}
+.score small{color:var(--muted)}
+.score .vs{color:var(--muted);font-size:24px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
+.lineup{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lineup label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.lineup select{width:100%}
+.acts{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.act-wrap{display:flex;gap:4px;min-width:0}
+.act{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500;font-size:13px;text-align:left;padding:8px 10px}
+.act span{font-variant-numeric:tabular-nums;background:var(--card);border-radius:6px;padding:1px 7px;font-weight:700}
+.act:active{transform:scale(.97)}
+.minus{padding:0 12px;background:transparent;color:var(--bad);border:1px solid var(--line);font-weight:700;font-size:16px}
+.act.g-atk{border-left:4px solid var(--accent)}
+.act.g-srv{border-left:4px solid var(--blue)}
+.act.g-blk{border-left:4px solid var(--ok)}
+.act.g-rec{border-left:4px solid var(--purple)}
+.act.g-def{border-left:4px solid var(--muted)}
+.act.g-set{border-left:4px solid var(--bad)}
+.journal{margin:0;padding-left:20px;color:var(--muted);font-size:14px}
+.journal li{margin:2px 0}
+.awards{margin:0;padding-left:20px}
+.awards li{margin:6px 0}
+.awards small{color:var(--muted)}
+.table-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:13px}
+tr.team td{font-weight:700;border-top:2px solid var(--line)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:4px 0}
+.stat-grid div{background:var(--bg);border-radius:10px;padding:10px}
+.stat-grid b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.stat-grid small{color:var(--muted);display:block}
+.form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.form input[type=number]{width:90px}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.row small{color:var(--muted);margin-left:6px}
+details{margin:10px 0}
+textarea{width:100%;min-height:120px;font-size:13px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:999px;transition:transform .25s;max-width:90vw;text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0)}
+.brandmark{display:flex;align-items:center;gap:8px;margin:0}
+.brandmark svg{flex:none;border-radius:8px}
+.brandmark img{flex:none;border-radius:50%}
+.volley-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.volley-grid .card{margin-bottom:0}
+.volley-grid ul{margin:0;padding-left:18px}
+.volley-grid li{margin:6px 0}
+.court{display:block;width:100%;max-width:300px;height:auto;margin:4px auto}
+.court-cap{color:var(--muted);font-size:13px;text-align:center;margin:6px 0 0}
+.hero{text-align:center;padding:20px 16px}
+.hero-logo{display:block;width:260px;max-width:70vw;height:auto;margin:0 auto 8px}
+.lead{color:var(--muted);max-width:620px;margin:6px auto 16px}
+.hero .btns{justify-content:center}
+.features h3{margin-bottom:6px}
+.features .hint{margin:0}
+.btnlike{display:inline-block;padding:8px 12px;border-radius:8px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500}
+.btnlike:hover{border-color:var(--ink)}
+#accountBox a{color:var(--blue)}
+.signature{text-align:center;padding:18px 16px 26px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:8px}
+.signature .sig-label{display:block}
+.signature .sig-name{font-weight:700;color:var(--ink);font-size:15px}
+.signature .sig-hand{font-family:"Segoe Script","Brush Script MT","Lucida Handwriting",cursive;font-size:30px;line-height:1.1;color:var(--ink);margin-top:2px}
+@media (max-width:520px){.acts{grid-template-columns:1fr}.lineup{grid-template-columns:repeat(2,1fr)}.score b{font-size:36px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1 class="brandmark"><img class="brand-logo" src="logo.png" width="32" height="32" alt="" aria-hidden="true">VolleyStatsPro</h1>
+    <span class="pill" id="status">Connexion…</span>
+  </div>
+  <div class="matchbar">
+    <label>Match <select id="matchSel"></select></label>
+    <button id="newMatch" class="ghost">+ Nouveau match</button>
+    <button id="installBtn" class="ghost" hidden>Installer sur ce PC</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab on" data-tab="home">Accueil</button>
+  <button class="tab" data-tab="live">Saisie du match</button>
+  <button class="tab" data-tab="stats">Statistiques</button>
+  <button class="tab" data-tab="reports">Rapports</button>
+  <button class="tab" data-tab="roster">Effectif</button>
+  <button class="tab" data-tab="backups">Sauvegardes</button>
+  <button class="tab" data-tab="volley">Le volley</button>
+</nav>
+
+<main>
+  <section id="tab-home">
+    <div class="card hero">
+      <img class="hero-logo" src="logo.png" width="400" height="400" alt="VolleyStatsPro, statistiques de volley-ball">
+      <p class="lead">Saisie en direct pour les coachs et les joueuses : score, rotations, side-out et rapport automatique à la fin de chaque match, sur téléphone, tablette ou ordinateur.</p>
+      <div class="btns">
+        <button id="startLive" class="big">Commencer la saisie</button>
+        <button id="goReports" class="ghost big">Voir les rapports</button>
+      </div>
+    </div>
+    <div class="grid features">
+      <div class="card"><h3>Saisie en direct</h3><p class="hint">Points, aces, blocs, attaques et réceptions : un tap par action, avec annulation et rétablissement.</p></div>
+      <div class="card"><h3>Sauvegarde automatique</h3><p class="hint">Chaque action est enregistrée. Les 60 dernières copies restent sur cet appareil pour restaurer une saisie.</p></div>
+      <div class="card"><h3>Rapports de match</h3><p class="hint">Meilleure joueuse, attaquante, défense, réception, bloc et serveur, créés à la fin du match.</p></div>
+      <div class="card"><h3>Partage</h3><p class="hint">Envoyez le rapport par WhatsApp, X ou Telegram, ou copiez-le pour Facebook, LinkedIn et Instagram.</p></div>
+    </div>
+    <div class="card" id="accountBox"></div>
+  </section>
+
+  <section id="tab-live" hidden>
+    <div id="noMatch" class="card" hidden>
+      <p class="empty">Aucun match pour l’instant.</p>
+      <button id="emptyMatch">Créer le premier match</button>
+    </div>
+
+    <div id="liveBody" hidden>
+      <div class="toolbar">
+        <label>Nom du match <input id="matchName" type="text" maxlength="60"></label>
+        <div class="btns">
+          <button id="undo" class="ghost" title="Ctrl+Z">↶ Annuler</button>
+          <button id="redo" class="ghost" title="Ctrl+Y">↷ Rétablir</button>
+          <button id="finishMatch">Terminer le match</button>
+        </div>
+      </div>
+      <p class="save"><span id="save"></span><button id="retrySave" class="ghost" hidden>Réessayer la sauvegarde</button></p>
+
+      <div class="card">
+        <div class="score">
+          <div><small>Nous</small><b id="scUs">0</b></div>
+          <div class="vs">–</div>
+          <div><small>Adversaire</small><b id="scThem">0</b></div>
+        </div>
+        <p class="hint" id="scInfo" style="text-align:center"></p>
+        <div class="btnrow">
+          <button id="ptUs" class="big">+1 point nous</button>
+          <button id="ptThem" class="big ghost">+1 point adversaire</button>
+          <button id="setNext" class="ghost">Set suivant</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Composition sur le terrain</h3>
+        <div class="lineup">
+          <label>Poste 1 · service<select id="lu0"></select></label>
+          <label>Poste 2<select id="lu1"></select></label>
+          <label>Poste 3<select id="lu2"></select></label>
+          <label>Poste 4<select id="lu3"></select></label>
+          <label>Poste 5<select id="lu4"></select></label>
+          <label>Poste 6<select id="lu5"></select></label>
+        </div>
+        <p class="hint">Le terrain tourne automatiquement à chaque point gagné en réception (side-out).</p>
+      </div>
+
+      <div class="card">
+        <h3>Dernières actions</h3>
+        <ol id="journal" class="journal"></ol>
+      </div>
+
+      <p class="hint" id="matchInfo"></p>
+      <p class="hint">Touchez une action pour l’enregistrer. Le bouton « − » retire une action saisie par erreur.</p>
+      <div id="liveList" class="grid"></div>
+    </div>
+  </section>
+
+  <section id="tab-stats" hidden>
+    <div class="toolbar">
+      <label>Portée <select id="scopeSel"></select></label>
+      <button id="copyCsv" class="ghost">Exporter en CSV</button>
+    </div>
+    <details id="csvBox"><summary>Texte CSV</summary><textarea id="csvOut" readonly></textarea></details>
+
+    <h2>Side-out et service</h2>
+    <div class="card" id="soCard"></div>
+
+    <h2>Par rotation</h2>
+    <div class="table-wrap"><table id="rotTable"></table></div>
+
+    <h2>Tableau des joueurs</h2>
+    <div class="table-wrap"><table id="statsTable"></table></div>
+
+    <h2>Toutes les actions saisies</h2>
+    <div class="table-wrap"><table id="actionsTable"></table></div>
+
+    <h2>Fiche joueur</h2>
+    <div class="toolbar"><label>Joueur <select id="playerSel"></select></label></div>
+    <div id="playerCard" class="card"></div>
+  </section>
+
+  <section id="tab-reports" hidden>
+    <p class="hint">Le rapport se crée quand vous appuyez sur « Terminer le match » dans l’onglet Saisie. Il garde les meilleures performances telles qu’elles étaient à ce moment-là.</p>
+    <div id="reportList"></div>
+  </section>
+
+  <section id="tab-roster" hidden>
+    <form id="playerForm" class="card form">
+      <input id="pNum" type="number" min="0" max="99" placeholder="N°">
+      <input id="pName" type="text" maxlength="40" placeholder="Nom du joueur" required>
+      <select id="pPos"></select>
+      <button type="submit">Ajouter le joueur</button>
+    </form>
+    <div id="rosterList" class="list"></div>
+  </section>
+
+  <section id="tab-backups" hidden>
+    <p class="hint">Après chaque action, une copie du match est gardée sur cet appareil (les 60 dernières). Vous pouvez la restaurer si une saisie a été mal enregistrée. Une restauration vide l’historique d’annulation de ce match.</p>
+    <div class="toolbar"><button id="copyAll" class="ghost">Copier la sauvegarde complète</button></div>
+    <details id="allBox"><summary>Texte de la sauvegarde complète</summary><textarea id="allOut" readonly></textarea></details>
+    <div id="backupList" class="list"></div>
+  </section>
+  <section id="tab-volley" hidden>
+    <p class="hint">Repères pour suivre un match et comprendre les statistiques. Résumé simplifié : en cas de doute, le règlement officiel de la fédération fait foi.</p>
+    <div class="volley-grid">
+
+      <div class="card">
+        <h3>Le terrain et les positions</h3>
+        <svg class="court" viewBox="0 0 300 380" role="img" aria-label="Les six positions d’une équipe vues de dessus">
+          <rect x="20" y="40" width="260" height="300" rx="4" fill="none" stroke="var(--muted)" stroke-width="2"/>
+          <line x1="20" y1="40" x2="280" y2="40" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+          <line x1="20" y1="140" x2="280" y2="140" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="150" y="30" text-anchor="middle" font-size="12" fill="var(--muted)">Filet</text>
+          <text x="150" y="160" text-anchor="middle" font-size="12" fill="var(--muted)">Ligne d’attaque (3 m)</text>
+          <text x="150" y="372" text-anchor="middle" font-size="12" fill="var(--muted)">Ligne de fond</text>
+          <circle cx="70" cy="90" r="20" fill="var(--accent)"/>
+          <text x="70" y="90" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="700" fill="var(--accent-ink)">4</text>
+          <circle cx="150" cy="90" r="20" fill="var(--accent)"/>
+          <text x="150" y="90" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="700" fill="var(--accent-ink)">3</text>
+          <circle cx="230" cy="90" r="20" fill="var(--accent)"/>
+          <text x="230" y="90" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="700" fill="var(--accent-ink)">2</text>
+          <circle cx="70" cy="240" r="20" fill="var(--accent)"/>
+          <text x="70" y="240" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="700" fill="var(--accent-ink)">5</text>
+          <circle cx="150" cy="240" r="20" fill="var(--accent)"/>
+          <text x="150" y="240" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="700" fill="var(--accent-ink)">6</text>
+          <circle cx="230" cy="240" r="20" fill="var(--accent)"/>
+          <text x="230" y="240" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="700" fill="var(--accent-ink)">1</text>
+          <text x="230" y="276" text-anchor="middle" font-size="11" fill="var(--muted)">service</text>
+        </svg>
+        <p class="court-cap">Vu de dessus, filet en haut. Les positions 4, 3 et 2 forment la ligne avant, près du filet ; 5, 6 et 1 la ligne arrière.</p>
+      </div>
+
+      <div class="card">
+        <h3>Les règles essentielles</h3>
+        <ul>
+          <li>Six joueuses par équipe sur le terrain.</li>
+          <li>Un point est marqué à chaque échange, que l’équipe ait servi ou non.</li>
+          <li>Un set se gagne à 25 points avec au moins 2 points d’écart. Le 5e set, dit décisif, se joue à 15 points.</li>
+          <li>Le match se joue au meilleur des 5 sets : 3 sets gagnants.</li>
+          <li>Une équipe peut toucher le ballon 3 fois au maximum avant de le renvoyer. Le contre ne compte pas dans ces 3 touches.</li>
+          <li>Quand l’équipe qui reçoit le service gagne l’échange, elle prend le service et ses joueuses tournent d’une position (side-out).</li>
+          <li>Le libero porte une tenue d’une autre couleur. Il ne sert pas, ne bloque pas, ne peut pas attaquer un ballon haut au-dessus du filet, et remplace les joueuses de la ligne arrière.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Les postes</h3>
+        <ul>
+          <li><strong>Passeur</strong> : organise le jeu et distribue le ballon aux attaquantes.</li>
+          <li><strong>Pointu</strong> : attaque surtout côté gauche, participe à la réception et au bloc.</li>
+          <li><strong>Central</strong> : bloque au centre du filet et attaque en rapide au milieu.</li>
+          <li><strong>Opposé</strong> : attaque côté droit, joue en diagonale avec le passeur.</li>
+          <li><strong>Réceptionneur-attaquant</strong> : reçoit le service et attaque, joueuse polyvalente.</li>
+          <li><strong>Libero</strong> : spécialiste de la réception et de la défense, joue uniquement en ligne arrière.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Les fondamentaux</h3>
+        <ul>
+          <li><strong>Service</strong> : frappe qui lance l’échange depuis la zone de service, derrière la ligne de fond. Un ace est un service qui marque directement.</li>
+          <li><strong>Réception</strong> : premier contact avec le service adverse ; le ballon doit arriver vers la passeuse.</li>
+          <li><strong>Passe</strong> : deuxième contact, qui place le ballon pour l’attaque.</li>
+          <li><strong>Attaque</strong> : frappe offensive vers le camp adverse. Une attaque gagnante marque le point.</li>
+          <li><strong>Bloc</strong> : contre fait au filet par une ou plusieurs joueuses. Un bloc gagnant marque le point.</li>
+          <li><strong>Défense</strong> : relance un ballon frappé par l’adversaire avant qu’il touche le sol.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Glossaire</h3>
+        <ul>
+          <li><strong>Side-out</strong> : l’équipe qui reçoit le service gagne l’échange et prend le service.</li>
+          <li><strong>Rotation</strong> : après un side-out, chaque joueuse passe à la position suivante ; celle de la position 2 passe en position 1 pour servir.</li>
+          <li><strong>Point direct</strong> : point marqué sur le coup, par un ace, une attaque gagnante ou un bloc gagnant.</li>
+          <li><strong>Faute</strong> : erreur qui fait perdre l’échange, par exemple ballon dans le filet ou hors du terrain.</li>
+          <li><strong>En jeu</strong> : frappe qui ne marque pas et ne fait pas de faute ; l’échange continue.</li>
+          <li><strong>Ligne d’attaque</strong> : ligne située à 3 m du filet. Une joueuse de la ligne arrière ne peut attaquer un ballon haut que si elle saute depuis derrière cette ligne.</li>
+          <li><strong>Set décisif</strong> : le 5e set, joué jusqu’à 15 points.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Comprendre les statistiques</h3>
+        <ul>
+          <li><strong>Points</strong> : attaques gagnantes, aces et blocs gagnants.</li>
+          <li><strong>Efficacité d’attaque</strong> : (attaques gagnantes − fautes d’attaque) ÷ total des attaques. Le total regroupe les attaques gagnantes, les fautes et les attaques en jeu.</li>
+          <li><strong>Réception parfaite</strong> : réceptions parfaites ÷ total des réceptions (parfaites, correctes et fautes).</li>
+          <li><strong>Erreurs</strong> : fautes d’attaque, de service et de réception.</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<footer class="signature">
+  <span class="sig-label">Application créée par</span>
+  <div class="sig-name">Hamchaoui Mahmoud Chahine</div>
+  <div class="sig-hand" aria-hidden="true">Hamchaoui Mahmoud Chahine</div>
+</footer>
+
+<div id="toast" role="status"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+// Pont vers l'application Android (si présent) : partage et copie natifs ; sinon le navigateur
+const nativeBridge = window.AndroidBridge || null;
+function canShare() { return !!(nativeBridge && nativeBridge.share) || !!navigator.share; }
+async function copyText(t) {
+  if (nativeBridge && nativeBridge.copy) { nativeBridge.copy(t); return; }
+  await navigator.clipboard.writeText(t);
+}
+async function shareText(title, t) {
+  if (nativeBridge && nativeBridge.share) { nativeBridge.share(title, t); return; }
+  await navigator.share({ title, text: t });
+}
+const POS = ['Passeur', 'Pointu', 'Central', 'Opposé', 'Réceptionneur-attaquant', 'Libero'];
+const STATS = [
+  {k:'atkWin',  l:'Attaque – point',    g:'atk'},
+  {k:'atkErr',  l:'Attaque – faute',    g:'atk'},
+  {k:'atkPlay', l:'Attaque – en jeu',   g:'atk'},
+  {k:'ace',     l:'Service – ace',      g:'srv'},
+  {k:'srvErr',  l:'Service – faute',    g:'srv'},
+  {k:'srvPlay', l:'Service – en jeu',   g:'srv'},
+  {k:'block',   l:'Bloc – point',       g:'blk'},
+  {k:'recPerf', l:'Réception parfaite', g:'rec'},
+  {k:'recOk',   l:'Réception correcte', g:'rec'},
+  {k:'recErr',  l:'Réception – faute',  g:'rec'},
+  {k:'dig',     l:'Défense – touche',   g:'def'},
+  {k:'set',     l:'Passe',              g:'set'}
+];
+const HEAD = ['Joueur', 'Pts', 'Attaques réussies / tentées', 'Eff. attaque', 'Aces', 'Fautes service', 'Blocs', 'Réception parfaite', 'Défense', 'Passes', 'Erreurs'];
+const TABS = ['home', 'live', 'stats', 'reports', 'roster', 'backups', 'volley'];
+const LOCAL_KEY = 'volley-stats-v2';
+const CUR_KEY = 'volley-stats-cur-v2';
+const BKP_KEY = 'volley-backups-v1';
+const MAX_BACKUPS = 60;
+
+let state = { players: [], matches: [] };
+let mode = 'connecting';   // 'connecting' | 'db' | 'local'
+let ready = false;
+let db = null, base = '';
+let curId = null;
+let nameTimer = null;
+let desktopApi = null;
+const inFlight = {}, dirty = new Set(), fails = {};
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = x => x == null ? '–' : Math.round(x * 100) + ' %';
+const clone = o => JSON.parse(JSON.stringify(o));
+const today = () => new Date().toLocaleDateString('fr-FR');
+const hm = d => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const stamp = () => hm(new Date());
+const busy = el => el === document.activeElement;
+const emptyRot = () => Array.from({ length: 6 }, () => ({ t: 0, w: 0 }));
+const defaultRally = () => ({ serving: 'us', rotIdx: 0, lineup: ['', '', '', '', '', ''], us: 0, them: 0, set: 1, sets: [], rcv: { t: 0, w: 0 }, srv: { t: 0, w: 0 }, rot: emptyRot() });
+
+function normalizeMatch(m) {
+  m.data = m.data || {};
+  m.history = m.history || [];
+  m.redo = m.redo || [];
+  const r = { ...defaultRally(), ...(m.rally || {}) };
+  r.lineup = Array.from({ length: 6 }, (_, i) => (r.lineup && r.lineup[i]) || '');
+  r.rot = (r.rot && r.rot.length === 6) ? r.rot : emptyRot();
+  r.sets = r.sets || [];
+  m.rally = r;
+  return m;
+}
+const newMatch = () => normalizeMatch({ id: uid(), name: 'Match ' + (state.matches.length + 1), date: today(), createdAt: new Date().toISOString(), data: {}, history: [], redo: [] });
+
+// ---------- Stockage local et sauvegardes ----------
+function loadLocal() {
+  try {
+    const s = JSON.parse(localStorage.getItem(LOCAL_KEY));
+    if (s && Array.isArray(s.matches)) return { players: s.players || [], matches: s.matches.map(normalizeMatch) };
+  } catch {}
+  return { players: [], matches: [] };
+}
+function saveLocal() { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch {} }
+function readBackups() { try { return JSON.parse(localStorage.getItem(BKP_KEY)) || []; } catch { return []; } }
+function backupMatch(m) {
+  try {
+    const list = readBackups();
+    const { history, redo, ...snap } = clone(m);
+    list.push({ at: new Date().toISOString(), match: snap });
+    while (list.length > MAX_BACKUPS) list.shift();
+    localStorage.setItem(BKP_KEY, JSON.stringify(list));
+  } catch {}
+}
+
+function canWrite() { return mode === 'local' || (mode === 'db' && ready); }
+function guard() {
+  if (canWrite()) return true;
+  toast(mode === 'db' ? 'Synchronisation en cours, un instant…' : 'Connexion en cours, un instant…');
+  return false;
+}
+
+function setSave(s, at) {
+  $('retrySave').hidden = s !== 'fail';
+  const el = $('save');
+  if (s === 'local') el.textContent = 'Sauvegardé sur cet appareil à ' + stamp();
+  else if (s === 'busy') el.textContent = 'Sauvegarde en cours…';
+  else if (s === 'ok') el.textContent = 'Sauvegardé en ligne à ' + hm(at || new Date());
+  else if (s === 'retry') el.textContent = 'Échec de la sauvegarde en ligne, nouvel essai…';
+  else el.textContent = 'Non sauvegardé en ligne. La copie de cet appareil est conservée.';
+}
+
+// Appelée après chaque action : copie locale immédiate, puis écriture en ligne
+function saveMatch(m) {
+  backupMatch(m);
+  if (mode !== 'db') { saveLocal(); setSave('local'); return; }
+  fails[m.id] = 0;
+  dirty.add(m.id);
+  flushDirty();
+}
+function flushDirty() { [...dirty].forEach(flushMatch); }
+function flushMatch(id) {
+  if (inFlight[id]) return;               // la prochaine écriture part à la fin de celle-ci
+  const m = state.matches.find(x => x.id === id);
+  dirty.delete(id);
+  if (!m) return;
+  inFlight[id] = true;
+  setSave('busy');
+  const { id: _unused, ...body } = m;
+  let p;
+  try { p = Promise.resolve(db.doc(`${base}/lists/matches/${id}`).set(clone(body))); }
+  catch (err) { p = Promise.reject(err); }
+  p.then(() => {
+    inFlight[id] = false;
+    fails[id] = 0;
+    if (dirty.has(id)) flushMatch(id);
+    else if (!Object.values(inFlight).some(Boolean)) setSave('ok', new Date());
+  }).catch(() => {
+    inFlight[id] = false;
+    dirty.add(id);
+    fails[id] = (fails[id] || 0) + 1;
+    if (fails[id] <= 5) {
+      setSave('retry');
+      setTimeout(() => flushMatch(id), 3000 * fails[id]);
+    } else setSave('fail');
+  });
+}
+function savePlayer(p) {
+  if (mode !== 'db') { saveLocal(); return; }
+  const { id, ...body } = p;
+  let pr;
+  try { pr = Promise.resolve(db.doc(`${base}/lists/players/${id}`).set(clone(body))); }
+  catch (err) { pr = Promise.reject(err); }
+  pr.catch(() => toast('Enregistrement du joueur impossible, réessayez'));
+}
+function removePlayer(id) {
+  if (mode !== 'db') { saveLocal(); return; }
+  let pr;
+  try { pr = Promise.resolve(db.doc(`${base}/lists/players/${id}`).delete()); }
+  catch (err) { pr = Promise.reject(err); }
+  pr.catch(() => toast('Suppression impossible, réessayez'));
+}
+
+// ---------- Connexion ----------
+async function connect() {
+  renderStatus();
+  const api = window.claude;
+  let got = null;
+  try {
+    got = await Promise.race([
+      Promise.all([api?.use?.('db'), api?.use?.('user')]),
+      new Promise(res => setTimeout(() => res(null), 10000))
+    ]);
+  } catch { got = null; }
+  if (got && got[0] && got[1]) {
+    try {
+      const userId = await got[1].id();
+      if (userId) { db = got[0]; base = `data/users/${userId}`; mode = 'db'; listen(); renderStatus(); return; }
+    } catch {}
+  }
+  mode = 'local';
+  ready = true;
+  state = loadLocal();
+  afterData();
+  renderStatus();
+}
+
+function listen() {
+  const loaded = { p: false, m: false };
+  const timer = setTimeout(() => { if (!ready) renderStatus('Pas de réponse, réessayez plus tard'); }, 10000);
+  const check = () => {
+    if (!ready && loaded.p && loaded.m) { ready = true; clearTimeout(timer); }
+    if (ready) afterData();
+    renderStatus();
+  };
+  try {
+    db.collection(`${base}/lists/players`).onSnapshot(snap => {
+      if (!snap.metadata || !snap.metadata.fromCache) loaded.p = true;
+      state.players = snap.docs.map(d => ({ ...clone(d.data()), id: d.id }));
+      check();
+    });
+    db.collection(`${base}/lists/matches`).onSnapshot(snap => {
+      if (!snap.metadata || !snap.metadata.fromCache) loaded.m = true;
+      state.matches = snap.docs
+        .map(d => normalizeMatch({ ...clone(d.data()), id: d.id }))
+        .sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+      check();
+    });
+  } catch {
+    mode = 'local'; ready = true; state = loadLocal(); afterData();
+  }
+}
+
+// Bouton d'installation sur le PC : visible seulement si l'app Claude peut installer cette page
+async function checkInstall() {
+  try {
+    const d = await window.claude?.use?.('desktop');
+    if (!d?.install) return;
+    const s = await d.install.state();
+    desktopApi = d;
+    if (s === 'available') { $('installBtn').textContent = 'Installer sur ce PC'; $('installBtn').hidden = false; }
+    else if (s === 'installed') { $('installBtn').textContent = 'Ouvrir l’application'; $('installBtn').hidden = false; }
+  } catch {}
+}
+
+function renderStatus(extra) {
+  $('status').textContent = extra || (mode === 'db'
+    ? (ready ? 'Synchronisé entre vos appareils' : 'Chargement…')
+    : mode === 'local' ? 'Enregistré sur cet appareil seulement' : 'Connexion…');
+  renderAccount();
+}
+// Encadré « Compte et sécurité » de l’accueil : indique si les données sont liées à un compte
+function renderAccount() {
+  const el = $('accountBox');
+  if (!el) return;
+  const head = '<h3>Compte et sécurité</h3>';
+  if (mode === 'db') {
+    el.innerHTML = head + '<p class="hint"><strong>Connecté à votre compte.</strong> Vos matchs, statistiques et rapports sont rattachés à votre seul compte et synchronisés sur tous vos appareils connectés avec ce même compte.</p>';
+  } else if (mode === 'local') {
+    el.innerHTML = head + '<p class="hint"><strong>Synchronisation inactive.</strong> Vos données restent sur cet appareil. Pour les protéger et les synchroniser, <a href="https://claude.ai" target="_blank" rel="noopener">connectez-vous à votre compte Claude</a>, puis ouvrez de nouveau cette page.</p>';
+  } else {
+    el.innerHTML = head + '<p class="hint">Connexion en cours…</p>';
+  }
+}
+
+// ---------- Calculs ----------
+function currentMatch() {
+  return state.matches.find(m => m.id === curId) || state.matches[state.matches.length - 1] || null;
+}
+function sortedPlayers() {
+  return [...state.players].sort((a, b) => (Number(a.num) || 999) - (Number(b.num) || 999) || a.name.localeCompare(b.name, 'fr'));
+}
+// Joueurs présents dans les saisies : l'effectif actuel, plus les joueurs retirés depuis
+function playersIn(ms) {
+  const cur = sortedPlayers();
+  const retired = new Set();
+  ms.forEach(m => Object.keys(m.data).forEach(id => {
+    if (Object.keys(m.data[id] || {}).length && !cur.some(p => p.id === id)) retired.add(id);
+  }));
+  return [...cur, ...[...retired].map(id => ({ id, num: '', name: 'Joueur retiré', pos: '' }))];
+}
+// Toutes les actions saisies, une colonne par type d'action, avec le total de l'équipe
+function actionRows(ms, onlyActive) {
+  const rows = playersIn(ms)
+    .map(p => ({ label: (p.num ? p.num + ' ' : '') + p.name, c: sumFor(p.id, ms) }))
+    .filter(r => !onlyActive || Object.values(r.c).some(v => v > 0));
+  const team = {};
+  rows.forEach(r => STATS.forEach(s => { team[s.k] = (team[s.k] || 0) + (r.c[s.k] || 0); }));
+  return [
+    ...rows.map(r => ({ label: r.label, cells: STATS.map(s => r.c[s.k] || 0) })),
+    { label: 'Équipe', team: true, cells: STATS.map(s => team[s.k] || 0) }
+  ];
+}
+function actionsTable(ms, onlyActive) {
+  return `<thead><tr><th>Joueur</th>${STATS.map(s => `<th>${esc(s.l)}</th>`).join('')}</tr></thead>` +
+    `<tbody>${actionRows(ms, onlyActive).map(r => `<tr class="${r.team ? 'team' : ''}"><td>${esc(r.label)}</td>${r.cells.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+function nameOf(id) {
+  const p = state.players.find(x => x.id === id);
+  return p ? (p.num ? p.num + ' ' : '') + p.name : '';
+}
+function scopeMatches() {
+  const sc = $('scopeSel').value;
+  return sc === 'all' ? state.matches : state.matches.filter(m => m.id === sc);
+}
+function sumFor(pid, ms) {
+  const t = {};
+  ms.forEach(m => { const c = m.data[pid]; if (c) for (const k in c) t[k] = (t[k] || 0) + c[k]; });
+  return t;
+}
+function derive(c) {
+  const g = k => c[k] || 0;
+  const att = g('atkWin') + g('atkErr') + g('atkPlay');
+  const rec = g('recPerf') + g('recOk') + g('recErr');
+  const srv = g('ace') + g('srvErr') + g('srvPlay');
+  return {
+    pts: g('atkWin') + g('ace') + g('block'),
+    att,
+    atkEff: att ? (g('atkWin') - g('atkErr')) / att : null,
+    rec,
+    recPerf: rec ? g('recPerf') / rec : null,
+    srv,
+    err: g('atkErr') + g('srvErr') + g('recErr')
+  };
+}
+function sumRally(ms) {
+  const out = { rcv: { t: 0, w: 0 }, srv: { t: 0, w: 0 }, rot: emptyRot() };
+  ms.forEach(m => {
+    const r = m.rally;
+    if (!r) return;
+    out.rcv.t += r.rcv.t; out.rcv.w += r.rcv.w;
+    out.srv.t += r.srv.t; out.srv.w += r.srv.w;
+    r.rot.forEach((o, i) => { out.rot[i].t += o.t; out.rot[i].w += o.w; });
+  });
+  return out;
+}
+function statsModel(ms) {
+  const team = {};
+  const rows = playersIn(ms).map(p => {
+    const c = sumFor(p.id, ms);
+    for (const k in c) team[k] = (team[k] || 0) + c[k];
+    return { label: (p.num ? p.num + ' ' : '') + p.name, c, d: derive(c) };
+  });
+  rows.push({ label: 'Équipe', c: team, d: derive(team), team: true });
+  return rows;
+}
+const cellsOf = r => [
+  r.label, r.d.pts, `${r.c.atkWin || 0}/${r.d.att}`, pct(r.d.atkEff),
+  r.c.ace || 0, r.c.srvErr || 0, r.c.block || 0, pct(r.d.recPerf),
+  r.c.dig || 0, r.c.set || 0, r.d.err
+];
+const csvCell = v => { const s = String(v); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+function buildCsv(ms) {
+  const agg = sumRally(ms);
+  const lines = [
+    HEAD,
+    ...statsModel(ms).map(cellsOf),
+    [],
+    ['Side-out (réception)', `${agg.rcv.w}/${agg.rcv.t}`, pct(agg.rcv.t ? agg.rcv.w / agg.rcv.t : null)],
+    [],
+    ['Joueur', ...STATS.map(s => s.l)],
+    ...actionRows(ms).map(r => [r.label, ...r.cells])
+  ];
+  return lines.map(l => l.map(csvCell).join(';')).join('\n');
+}
+// Libellé lisible d'une entrée de l'historique
+function describe(e) {
+  if (e.type === 'stat') {
+    const label = (STATS.find(s => s.k === e.key) || {}).l || e.key;
+    return `${e.d < 0 ? 'Retrait' : 'Ajout'} · ${label} · ${nameOf(e.pid) || 'joueur supprimé'}`;
+  }
+  if (!e.next || !e.prev) return 'Action';
+  if (e.next.set > e.prev.set) return 'Set suivant';
+  if (e.next.us > e.prev.us) return 'Point nous';
+  if (e.next.them > e.prev.them) return 'Point adversaire';
+  return 'Composition modifiée';
+}
+
+// Rapport de fin de match : meilleures performances, calculées à partir des saisies
+function computeReport(m) {
+  const r = m.rally;
+  const sets = [...r.sets, ...((r.us || r.them) ? [[r.us, r.them]] : [])];
+  const won = sets.filter(([a, b]) => a > b).length;
+  const lost = sets.filter(([a, b]) => b > a).length;
+  const result = !sets.length ? 'Aucun set joué'
+    : won > lost ? `Victoire ${won}-${lost} en sets`
+    : won < lost ? `Défaite ${won}-${lost} en sets`
+    : `Égalité ${won}-${lost} en sets`;
+  const rows = playersIn([m])
+    .filter(p => m.data[p.id] && Object.keys(m.data[p.id]).length)
+    .map(p => ({ p, c: m.data[p.id], d: derive(m.data[p.id]) }));
+  const top = (cands, cmp, detail) => {
+    const best = [...cands].sort(cmp)[0];
+    return best
+      ? { name: (best.p.num ? best.p.num + ' ' : '') + best.p.name, detail: detail(best) }
+      : { name: null, detail: '' };
+  };
+  const awards = [
+    { label: 'Meilleure joueuse', ...top(rows.filter(x => x.d.pts > 0),
+        (a, b) => b.d.pts - a.d.pts || a.d.err - b.d.err,
+        x => `${x.d.pts} points`) },
+    { label: 'Meilleure attaquante', ...top(rows.filter(x => x.d.att >= 3),
+        (a, b) => b.d.atkEff - a.d.atkEff || (b.c.atkWin || 0) - (a.c.atkWin || 0),
+        x => `${pct(x.d.atkEff)} · ${x.c.atkWin || 0} points sur ${x.d.att} attaques`) },
+    { label: 'Meilleure défense', ...top(rows.filter(x => (x.c.dig || 0) > 0),
+        (a, b) => (b.c.dig || 0) - (a.c.dig || 0),
+        x => `${x.c.dig} touches`) },
+    { label: 'Meilleure réception', ...top(rows.filter(x => x.d.rec >= 5),
+        (a, b) => b.d.recPerf - a.d.recPerf || b.d.rec - a.d.rec,
+        x => `${pct(x.d.recPerf)} parfaites sur ${x.d.rec}`) },
+    { label: 'Meilleur bloc', ...top(rows.filter(x => (x.c.block || 0) > 0),
+        (a, b) => (b.c.block || 0) - (a.c.block || 0),
+        x => `${x.c.block} blocs`) },
+    { label: 'Meilleur serveur', ...top(rows.filter(x => (x.c.ace || 0) > 0),
+        (a, b) => (b.c.ace || 0) - (a.c.ace || 0) || (a.c.srvErr || 0) - (b.c.srvErr || 0),
+        x => `${x.c.ace} aces · ${x.c.srvErr || 0} fautes de service`) }
+  ];
+  return {
+    result,
+    sets: sets.map(([a, b]) => `${a}-${b}`).join(', '),
+    sideout: r.rcv.t ? `${pct(r.rcv.w / r.rcv.t)} (${r.rcv.w}/${r.rcv.t})` : '–',
+    serve: r.srv.t ? `${pct(r.srv.w / r.srv.t)} (${r.srv.w}/${r.srv.t})` : '–',
+    awards,
+    at: new Date().toISOString()
+  };
+}
+function reportText(m) {
+  const rep = m.report || computeReport(m);
+  return [
+    `${m.name} · ${m.date}`,
+    rep.result,
+    `Sets : ${rep.sets || '–'}`,
+    `Side-out (réception) : ${rep.sideout} · Points au service : ${rep.serve}`,
+    ...rep.awards.map(a => `${a.label} : ${a.name || 'aucune donnée'}${a.detail ? ' (' + a.detail + ')' : ''}`)
+  ].join('\n');
+}
+
+// ---------- Affichage ----------
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function fillSelect(el, opts) {
+  if (busy(el)) return;
+  const prev = el.value;
+  el.innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  el.value = opts.some(([v]) => v === prev) ? prev : (opts[0] ? opts[0][0] : '');
+}
+function setOptions(el, opts, value) {
+  if (!busy(el)) el.innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  el.value = value;
+}
+function renderSelects() {
+  const cm = currentMatch();
+  if (!busy($('matchSel'))) {
+    $('matchSel').innerHTML = state.matches
+      .map(m => `<option value="${esc(m.id)}">${esc(m.name)} · ${esc(m.date)}${m.finished ? ' · terminé' : ''}</option>`).join('');
+  }
+  if (cm) $('matchSel').value = cm.id;
+  if (!busy($('matchName'))) $('matchName').value = cm ? cm.name : '';
+  fillSelect($('scopeSel'), [['all', 'Tous les matchs'], ...state.matches.map(m => [m.id, `${m.name} · ${m.date}`])]);
+  fillSelect($('playerSel'), sortedPlayers().map(p => [p.id, (p.num ? p.num + ' ' : '') + p.name]));
+}
+function renderLive() {
+  const m = currentMatch();
+  $('noMatch').hidden = !!m;
+  $('liveBody').hidden = !m;
+  if (!m) return;
+  const r = m.rally;
+  r.lineup = r.lineup.map(id => (state.players.some(p => p.id === id) ? id : ''));
+  $('scUs').textContent = r.us;
+  $('scThem').textContent = r.them;
+  const sv = r.serving === 'us' ? 'Nous servons' + (r.lineup[0] ? ' (' + nameOf(r.lineup[0]) + ')' : '') : 'Ils servent';
+  const sets = r.sets.length ? ' · Sets joués : ' + r.sets.map(([a, b]) => `${a}-${b}`).join(', ') : '';
+  $('scInfo').textContent = `Set ${r.set} · Rotation ${r.rotIdx + 1} · ${sv}${sets}`;
+  $('undo').disabled = !m.history.length;
+  $('redo').disabled = !m.redo.length;
+  $('finishMatch').textContent = m.finished ? 'Rouvrir le match' : 'Terminer le match';
+  $('journal').innerHTML = m.history.slice(-8).reverse()
+    .map(e => `<li>${esc(e.t || '')} · ${esc(describe(e))}</li>`).join('')
+    || '<li>Aucune action pour l’instant</li>';
+  const opts = [['', '— personne —'], ...sortedPlayers().map(p => [p.id, (p.num ? p.num + ' ' : '') + p.name])];
+  for (let i = 0; i < 6; i++) setOptions($('lu' + i), opts, r.lineup[i]);
+  $('matchInfo').textContent = `${state.players.length} joueur(s) dans l’effectif`;
+  $('liveList').innerHTML = sortedPlayers().map(p => {
+    const c = m.data[p.id] || {};
+    const pts = derive(c).pts;
+    const btns = STATS.map(s =>
+      `<div class="act-wrap">` +
+      `<button class="act g-${s.g}" data-pid="${esc(p.id)}" data-key="${s.k}">${esc(s.l)}<span>${c[s.k] || 0}</span></button>` +
+      `<button class="minus" data-minus="1" data-pid="${esc(p.id)}" data-key="${s.k}" aria-label="Retirer une action : ${esc(s.l)}">−</button>` +
+      `</div>`
+    ).join('');
+    return `<article class="card"><div class="ph"><strong>${p.num ? esc(p.num) + ' · ' : ''}${esc(p.name)}</strong><small>${esc(p.pos)} · ${pts} pt${pts > 1 ? 's' : ''}</small></div><div class="acts">${btns}</div></article>`;
+  }).join('') || '<p class="empty">Ajoutez d’abord les joueurs dans l’onglet Effectif.</p>';
+}
+function renderStats() {
+  const ms = scopeMatches();
+  const agg = sumRally(ms);
+  const ratio = o => (o.t ? o.w / o.t : null);
+  $('soCard').innerHTML = `<div class="stat-grid">${[
+    ['Side-out (nous en réception)', ratio(agg.rcv), `${agg.rcv.w} gagnées / ${agg.rcv.t} reçues`],
+    ['Points gagnés au service', ratio(agg.srv), `${agg.srv.w} gagnés / ${agg.srv.t} services`]
+  ].map(([l, v, s]) => `<div><small>${esc(l)}</small><b>${esc(pct(v))}</b><small>${esc(s)}</small></div>`).join('')}</div>`;
+  $('rotTable').innerHTML =
+    `<thead><tr><th>Rotation</th><th>Réceptions gagnées / reçues</th><th>Side-out</th></tr></thead><tbody>` +
+    agg.rot.map((o, i) => `<tr><td>Rotation ${i + 1}</td><td>${o.w}/${o.t}</td><td>${esc(pct(ratio(o)))}</td></tr>`).join('') +
+    `</tbody>`;
+  const model = statsModel(ms);
+  $('statsTable').innerHTML = model.length > 1
+    ? `<thead><tr>${HEAD.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>` +
+      `<tbody>${model.map(r => `<tr class="${r.team ? 'team' : ''}">${cellsOf(r).map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`
+    : '<tbody><tr><td class="empty">Ajoutez l’effectif dans l’onglet Effectif.</td></tr></tbody>';
+  $('actionsTable').innerHTML = actionsTable(ms);
+}
+function renderPlayer() {
+  const p = state.players.find(x => x.id === $('playerSel').value);
+  if (!p) { $('playerCard').innerHTML = '<p class="empty">Choisissez un joueur.</p>'; return; }
+  const ms = scopeMatches();
+  const c = sumFor(p.id, ms);
+  const d = derive(c);
+  const tiles = [
+    ['Points', d.pts],
+    ['Attaques réussies / tentées', `${c.atkWin || 0}/${d.att}`],
+    ['Efficacité attaque', pct(d.atkEff)],
+    ['Aces', c.ace || 0],
+    ['Blocs', c.block || 0],
+    ['Réception parfaite', pct(d.recPerf)],
+    ['Défense', c.dig || 0],
+    ['Passes', c.set || 0],
+    ['Attaque en jeu', c.atkPlay || 0],
+    ['Service en jeu', c.srvPlay || 0],
+    ['Réception correcte', c.recOk || 0],
+    ['Réception – faute', c.recErr || 0],
+    ['Erreurs', d.err]
+  ];
+  const perMatch = ms
+    .filter(m => m.data[p.id] && Object.keys(m.data[p.id]).length)
+    .map(m => {
+      const dm = derive(m.data[p.id]);
+      return `<li>${esc(m.name)} <small>${esc(m.date)}</small> : ${dm.pts} pt(s), efficacité ${esc(pct(dm.atkEff))}</li>`;
+    }).join('');
+  $('playerCard').innerHTML =
+    `<div class="ph"><strong>${p.num ? esc(p.num) + ' · ' : ''}${esc(p.name)}</strong><small>${esc(p.pos)}</small></div>` +
+    `<div class="stat-grid">${tiles.map(([l, v]) => `<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join('')}</div>` +
+    (perMatch ? `<h3 style="margin-top:14px">Par match</h3><ul>${perMatch}</ul>` : '<p class="empty">Aucune action enregistrée pour cette portée.</p>');
+}
+// Liens de partage prérempli : WhatsApp, X et Telegram acceptent un texte dans l’adresse
+function shareLinks(m) {
+  const t = encodeURIComponent(reportText(m));
+  return `<a class="btnlike" href="https://wa.me/?text=${t}" target="_blank" rel="noopener">WhatsApp</a>` +
+    `<a class="btnlike" href="https://twitter.com/intent/tweet?text=${t}" target="_blank" rel="noopener">X</a>` +
+    `<a class="btnlike" href="https://t.me/share/url?text=${t}" target="_blank" rel="noopener">Telegram</a>`;
+}
+function reportCard(m) {
+  const rep = m.report || computeReport(m);
+  return `<article class="card">` +
+    `<div class="ph"><strong>${esc(m.name)}</strong><small>${esc(m.date)}</small></div>` +
+    `<p><strong>${esc(rep.result)}</strong>${rep.sets ? ' · Sets : ' + esc(rep.sets) : ''}</p>` +
+    `<div class="stat-grid"><div><small>Side-out (réception)</small><b>${esc(rep.sideout)}</b></div>` +
+    `<div><small>Points au service</small><b>${esc(rep.serve)}</b></div></div>` +
+    `<h3 style="margin-top:12px">Meilleures performances</h3>` +
+    `<ul class="awards">${rep.awards.map(a =>
+      `<li><strong>${esc(a.label)}</strong> : ${esc(a.name || 'aucune donnée')}${a.detail ? ' <small>(' + esc(a.detail) + ')</small>' : ''}</li>`
+    ).join('')}</ul>` +
+    `<h3 style="margin-top:12px">Toutes les actions saisies</h3><div class="table-wrap"><table>${actionsTable([m], true)}</table></div>` +
+    `<div class="btnrow share" style="justify-content:flex-start"><button class="ghost" data-copy-report="${esc(m.id)}">Copier le rapport</button><button class="ghost" data-native-share="${esc(m.id)}" ${canShare() ? '' : 'hidden'}>Partager…</button>${shareLinks(m)}</div>` +
+    `<p class="hint">Facebook, LinkedIn et Instagram n’acceptent pas de texte prérempli : utilisez « Copier le rapport » puis collez-le dans la publication.</p>` +
+    `</article>`;
+}
+function renderReports() {
+  const list = state.matches.filter(m => m.finished).reverse();
+  $('reportList').innerHTML = list.map(reportCard).join('')
+    || '<p class="empty">Aucun match terminé. Appuyez sur « Terminer le match » dans l’onglet Saisie.</p>';
+}
+function renderRoster() {
+  $('rosterList').innerHTML = sortedPlayers().map(p =>
+    `<div class="row"><span><strong>${p.num ? esc(p.num) : '–'}</strong> ${esc(p.name)} <small>${esc(p.pos)}</small></span>` +
+    `<button class="danger" data-del="${esc(p.id)}">Supprimer</button></div>`
+  ).join('') || '<p class="empty">Aucun joueur pour l’instant.</p>';
+}
+function renderBackups() {
+  const list = readBackups();
+  $('backupList').innerHTML = list.length
+    ? list.map((b, i) => ({ b, i })).reverse().map(({ b, i }) => {
+        const r = b.match.rally;
+        const score = r ? `${r.us}-${r.them} (set ${r.set})` : '';
+        return `<div class="row"><span>${esc(hm(new Date(b.at)))} · <strong>${esc(b.match.name)}</strong> <small>${esc(b.match.date)} ${esc(score)}</small></span>` +
+          `<button class="ghost" data-restore="${i}">Restaurer</button></div>`;
+      }).join('')
+    : '<p class="empty">Aucune sauvegarde pour l’instant. Une copie est créée après chaque action.</p>';
+}
+function renderAll() {
+  renderSelects();
+  renderLive();
+  renderStats();
+  renderPlayer();
+  renderReports();
+  renderRoster();
+  renderBackups();
+}
+function afterData() {
+  if (!state.matches.some(m => m.id === curId)) curId = state.matches.length ? state.matches[state.matches.length - 1].id : null;
+  renderAll();
+}
+function setCurrent(id) {
+  curId = id;
+  try { localStorage.setItem(CUR_KEY, id); } catch {}
+  renderAll();
+}
+function showTab(t) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  TABS.forEach(x => { $('tab-' + x).hidden = x !== t; });
+}
+
+// ---------- Actions ----------
+// Une action de score ou de composition garde l'état avant et après, pour annuler et rétablir
+function beginRally(m) { m.history.push({ type: 'rally', prev: clone(m.rally), t: stamp() }); }
+function endRally(m) {
+  const e = m.history[m.history.length - 1];
+  e.next = clone(m.rally);
+  m.redo = [];
+}
+function applyCount(m, pid, key, d) {
+  m.data[pid] = m.data[pid] || {};
+  m.data[pid][key] = Math.max(0, (m.data[pid][key] || 0) + d);
+}
+
+function record(pid, key) {
+  if (!guard()) return;
+  const m = currentMatch();
+  if (!m) return;
+  applyCount(m, pid, key, 1);
+  m.history.push({ type: 'stat', pid, key, d: 1, t: stamp() });
+  m.redo = [];
+  saveMatch(m);
+  renderAll();
+}
+function removeOne(pid, key) {
+  if (!guard()) return;
+  const m = currentMatch();
+  if (!m) return;
+  if (!(m.data[pid] && m.data[pid][key] > 0)) { toast('Rien à retirer pour cette action'); return; }
+  applyCount(m, pid, key, -1);
+  m.history.push({ type: 'stat', pid, key, d: -1, t: stamp() });
+  m.redo = [];
+  saveMatch(m);
+  renderAll();
+  toast('Action retirée');
+}
+
+function point(who) {
+  if (!guard()) return;
+  const m = currentMatch();
+  if (!m) return;
+  beginRally(m);
+  const r = m.rally;
+  if (who === 'us') {
+    if (r.serving === 'us') {
+      r.srv.t++; r.srv.w++;
+    } else {
+      // Side-out : nous gagnons l'échange en réception, on tourne
+      r.rcv.t++; r.rcv.w++;
+      r.rot[r.rotIdx].t++; r.rot[r.rotIdx].w++;
+      r.lineup = [...r.lineup.slice(1), r.lineup[0]];
+      r.rotIdx = (r.rotIdx + 1) % 6;
+      r.serving = 'us';
+    }
+    r.us++;
+  } else {
+    if (r.serving === 'us') {
+      r.srv.t++;
+      r.serving = 'them';
+    } else {
+      r.rcv.t++;
+      r.rot[r.rotIdx].t++;
+    }
+    r.them++;
+  }
+  endRally(m);
+  saveMatch(m);
+  renderAll();
+}
+
+function nextSet() {
+  if (!guard()) return;
+  const m = currentMatch();
+  if (!m) return;
+  const r = m.rally;
+  if (r.us === 0 && r.them === 0) { toast('Aucun point dans le set en cours'); return; }
+  beginRally(m);
+  r.sets.push([r.us, r.them]);
+  r.us = 0; r.them = 0; r.set++;
+  endRally(m);
+  saveMatch(m);
+  renderAll();
+}
+
+function setLineup(i, value) {
+  if (!guard()) { renderAll(); return; }
+  const m = currentMatch();
+  if (!m) return;
+  beginRally(m);
+  m.rally.lineup[i] = value;
+  endRally(m);
+  saveMatch(m);
+  renderAll();
+}
+
+function undo() {
+  if (!guard()) return;
+  const m = currentMatch();
+  if (!m) return;
+  const e = m.history.pop();
+  if (!e) { toast('Rien à annuler'); return; }
+  if (e.type === 'rally') m.rally = clone(e.prev);
+  else applyCount(m, e.pid, e.key, -e.d);
+  m.redo.push(e);
+  saveMatch(m);
+  renderAll();
+  toast('Action annulée');
+}
+function redo() {
+  if (!guard()) return;
+  const m = currentMatch();
+  if (!m) return;
+  const e = m.redo.pop();
+  if (!e) { toast('Rien à rétablir'); return; }
+  if (e.type === 'rally') m.rally = clone(e.next);
+  else applyCount(m, e.pid, e.key, e.d);
+  m.history.push(e);
+  saveMatch(m);
+  renderAll();
+  toast('Action rétablie');
+}
+
+function finishMatch() {
+  if (!guard()) return;
+  const m = currentMatch();
+  if (!m) return;
+  m.report = computeReport(m);
+  m.finished = true;
+  saveMatch(m);
+  renderAll();
+  showTab('reports');
+  toast('Match terminé : rapport prêt');
+}
+function reopenMatch() {
+  if (!guard()) return;
+  const m = currentMatch();
+  if (!m) return;
+  m.finished = false;
+  saveMatch(m);
+  renderAll();
+  toast('Match rouvert');
+}
+
+function restoreBackup(i) {
+  if (!guard()) return;
+  const b = readBackups()[i];
+  if (!b) return;
+  const snap = normalizeMatch({ ...clone(b.match), history: [], redo: [] });
+  const idx = state.matches.findIndex(x => x.id === snap.id);
+  if (idx >= 0) state.matches[idx] = snap; else state.matches.push(snap);
+  saveMatch(snap);
+  setCurrent(snap.id);
+  toast('Sauvegarde restaurée');
+}
+
+function createMatch() {
+  if (!guard()) return;
+  const m = newMatch();
+  state.matches.push(m);
+  saveMatch(m);
+  setCurrent(m.id);
+  toast('Match créé');
+}
+
+// ---------- Événements ----------
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+$('matchSel').addEventListener('change', e => setCurrent(e.target.value));
+$('newMatch').addEventListener('click', createMatch);
+$('emptyMatch').addEventListener('click', createMatch);
+$('undo').addEventListener('click', undo);
+$('redo').addEventListener('click', redo);
+$('finishMatch').addEventListener('click', () => {
+  const m = currentMatch();
+  if (!m) return;
+  if (m.finished) reopenMatch(); else finishMatch();
+});
+$('retrySave').addEventListener('click', () => { if (curId) fails[curId] = 0; flushDirty(); });
+$('ptUs').addEventListener('click', () => point('us'));
+$('ptThem').addEventListener('click', () => point('them'));
+$('setNext').addEventListener('click', nextSet);
+for (let i = 0; i < 6; i++) $('lu' + i).addEventListener('change', e => setLineup(i, e.target.value));
+$('liveList').addEventListener('click', e => {
+  const b = e.target.closest('button.act, button.minus');
+  if (!b) return;
+  if (b.dataset.minus) removeOne(b.dataset.pid, b.dataset.key);
+  else record(b.dataset.pid, b.dataset.key);
+});
+$('matchName').addEventListener('input', e => {
+  const m = currentMatch();
+  if (!m || !canWrite()) return;
+  m.name = e.target.value.trim() || 'Match sans nom';
+  renderSelects();
+  const mid = m.id;
+  clearTimeout(nameTimer);
+  nameTimer = setTimeout(() => {
+    const cur = state.matches.find(x => x.id === mid);
+    if (cur) saveMatch(cur);
+  }, 600);
+});
+// Raccourcis : Ctrl+Z annuler, Ctrl+Y ou Ctrl+Maj+Z rétablir (hors champs de texte)
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  if (e.target.closest?.('input,textarea,select')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+  else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
+});
+
+$('installBtn').addEventListener('click', async () => {
+  if (!desktopApi) return;
+  try {
+    const s = await desktopApi.install.state();
+    if (s === 'installed') await desktopApi.install.open?.();
+    else await desktopApi.install.request();
+  } catch { toast('Installation impossible ici'); }
+});
+
+$('scopeSel').addEventListener('change', () => { renderStats(); renderPlayer(); });
+$('playerSel').addEventListener('change', renderPlayer);
+$('copyCsv').addEventListener('click', async () => {
+  const csv = buildCsv(scopeMatches());
+  $('csvOut').value = csv;
+  $('csvBox').open = true;
+  try {
+    await copyText(csv);
+    toast('CSV copié dans le presse-papiers');
+  } catch {
+    toast('Copie refusée ici : copiez le texte ci-dessous');
+  }
+});
+
+$('reportList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-copy-report]');
+  if (!b) return;
+  const m = state.matches.find(x => x.id === b.dataset.copyReport);
+  if (!m) return;
+  try {
+    await copyText(reportText(m));
+    toast('Rapport copié');
+  } catch {
+    toast('Copie refusée ici');
+  }
+});
+
+$('startLive').addEventListener('click', () => showTab('live'));
+$('goReports').addEventListener('click', () => showTab('reports'));
+
+// Partage natif (téléphone, Android) : ouvre la feuille de partage du système
+$('reportList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-native-share]');
+  if (!b) return;
+  const m = state.matches.find(x => x.id === b.dataset.nativeShare);
+  if (!m) return;
+  try {
+    await shareText(m.name, reportText(m));
+  } catch (err) {
+    if (err && err.name !== 'AbortError') toast('Partage refusé ici');
+  }
+});
+
+$('backupList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-restore]');
+  if (b) restoreBackup(Number(b.dataset.restore));
+});
+$('copyAll').addEventListener('click', async () => {
+  const txt = JSON.stringify({
+    exporté: new Date().toISOString(),
+    joueurs: state.players,
+    matchs: state.matches.map(({ history, redo, ...m }) => m)
+  }, null, 2);
+  $('allOut').value = txt;
+  $('allBox').open = true;
+  try {
+    await copyText(txt);
+    toast('Sauvegarde copiée');
+  } catch {
+    toast('Copie refusée ici : copiez le texte ci-dessous');
+  }
+});
+
+$('playerForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!guard()) return;
+  const num = $('pNum').value.trim();
+  const name = $('pName').value.trim();
+  const pos = $('pPos').value;
+  if (!name) { toast('Indiquez le nom du joueur'); return; }
+  if (num && state.players.some(p => p.num === num)) { toast('Ce numéro est déjà attribué'); return; }
+  const p = { id: uid(), num, name, pos };
+  state.players.push(p);
+  savePlayer(p);
+  e.target.reset();
+  renderAll();
+  toast('Joueur ajouté');
+  $('pName').focus();
+});
+$('rosterList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-del]');
+  if (!b) return;
+  if (b.dataset.armed) {
+    if (!guard()) return;
+    const id = b.dataset.del;
+    state.players = state.players.filter(p => p.id !== id);
+    removePlayer(id);
+    renderAll();
+    toast('Joueur supprimé');
+    return;
+  }
+  b.dataset.armed = '1';
+  b.textContent = 'Confirmer ?';
+  setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Supprimer'; } }, 3000);
+});
+
+// ---------- Démarrage ----------
+function start() {
+  $('pPos').innerHTML = POS.map(p => `<option>${esc(p)}</option>`).join('');
+  try { curId = localStorage.getItem(CUR_KEY); } catch { curId = null; }
+  state = loadLocal();
+  renderAll();
+  connect();
+  checkInstall();
+}
+start();
+</script>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
